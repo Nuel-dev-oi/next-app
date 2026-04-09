@@ -13,7 +13,11 @@ export async function connect() {
       console.log(
         "MongoDB connection error. Please make sure MongoDB is running. " + err,
       );
-      process.exit();
+      mongoose.connect("mongodb://localhost:27017/next-app")
+      .then(() => console.info("MongoDB connected to local server"))
+      .catch(() => {
+        process.exit();
+      });
     });
   } catch (err) {
     console.log("Something went wrong");
