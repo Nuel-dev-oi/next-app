@@ -42,7 +42,7 @@ export default function ResetPassword() {
       router.push("/login");
     } catch (err) {
       if (err instanceof Error) {
-        console.log(err);
+        console.log(err.message);
       } else if (err instanceof AxiosError) {
         console.error(err.response?.data);
       }
@@ -52,7 +52,7 @@ export default function ResetPassword() {
   useEffect(() => {
     const handleSetToken = () => {
       const urlToken = window.location.search.split("=")[1];
-      setToken(urlToken || "");
+      setToken(decodeURIComponent(urlToken)  || "");
     };
     handleSetToken();
   }, []);
@@ -65,8 +65,8 @@ export default function ResetPassword() {
         className="flex flex-col gap-2 justify-center items-center"
       >
         <div className="w-[30%] h-full">
-          <label className="flex w-full gap-2 justify-between items-center">
-            <span>New Password:</span>
+          <label className="flex w-full gap-2 justify-center items-center">
+            <span className="flex-1">New Password:</span>
             <input
               type="password"
               placeholder="Type new Password"
@@ -77,8 +77,8 @@ export default function ResetPassword() {
           </label>
         </div>
         <div className="w-[30%] h-full">
-          <label className="flex w-full gap-2 justify-between items-center">
-            <span>Confirm Password: </span>
+          <label className="flex w-full gap-2 justify-center items-center">
+            <span className="flex-1">Confirm Password: </span>
             <input
               type="password"
               placeholder="Confirm Password"
