@@ -2,7 +2,7 @@
 import Link from "next/link";
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
 
 export default function LoginPage() {
@@ -21,14 +21,17 @@ export default function LoginPage() {
     e.preventDefault();
     try {
       setLoading(true);
-      const response = await axios.post("api/users/login", user);
+      const response = await axios.post("/api/users/login", user);
       console.info("Signup success", response.data);
       toast.success("Login success");
       router.push("/profile");
     } catch (err) {
-      console.log("Login failed", err);
       if (err instanceof Error) {
+        console.log("Login failed", err.message);
         toast.error(err.message);
+      }
+      if (err instanceof AxiosError) {
+        console.log(err.response?.data);
       }
     } finally {
       setLoading(false);
