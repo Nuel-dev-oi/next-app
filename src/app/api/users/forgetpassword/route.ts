@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     if (!messageId) {
       return NextResponse.json(
         {
-          message: "Email not sent, please try again",
+          error: "Email not sent, please try again",
           success: false,
         },
         { status: 500 },

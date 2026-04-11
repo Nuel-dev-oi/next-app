@@ -23,7 +23,7 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     const handleSetToken = () => {
       const urlToken = window.location.search.split("=")[1];
-      setToken(urlToken || "");
+      setToken(decodeURIComponent(urlToken) || "");
     };
 
     handleSetToken();

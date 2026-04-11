@@ -10,7 +10,12 @@ export async function POST(request: NextRequest) {
   try {
     const reqBody = await request.json();
     const { username, email, password } = reqBody;
-
+    if (!username || !email || !password) {
+      return NextResponse.json(
+        { error: "Provide all the neccessary details to sign up" },
+        { status: 400 },
+      );
+    }
     const user = await User.findOne({ email });
 
     if (user) {

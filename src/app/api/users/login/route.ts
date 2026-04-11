@@ -20,10 +20,7 @@ export async function POST(request: NextRequest) {
     }
     const isPasswordMatch = await bcrypt.compare(password, user.password);
     if (!isPasswordMatch) {
-      return NextResponse.json(
-        { message: "Invalid password" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid password" }, { status: 400 });
     }
     const tokenData = {
       id: user._id,

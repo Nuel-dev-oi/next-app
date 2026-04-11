@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import ForgetPassword from "@/src/components/forgetpassword/page";
 
 export default function LoginPage() {
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const router = useRouter();
   const [user, setUser] = React.useState({
     email: "",
@@ -22,21 +24,34 @@ export default function LoginPage() {
     e.preventDefault();
     try {
       setLoading(true);
+      setError("");
       const response = await axios.post("/api/users/login", user);
       console.info("Signup success", response.data);
+      setMessage(response.data.message);
       toast.success("Login success");
       router.push("/profile");
     } catch (err) {
+      setMessage("");
       if (err instanceof Error) {
         console.log("Login failed", err.message);
+        setError(err.message);
         toast.error(err.message);
       }
       if (err instanceof AxiosError) {
         console.log(err.response?.data);
+        setError(err.response?.data?.error);
       }
     } finally {
       setLoading(false);
     }
+  };
+
+  const onSetError = (value: string) => {
+    setError(value);
+  };
+
+  const onSetMessage = (value: string) => {
+    setMessage(value);
   };
 
   useEffect(() => {
@@ -46,6 +61,34 @@ export default function LoginPage() {
       setButtonDisabled(true);
     }
   }, [user]);
+
+  useEffect(() => {
+    let messageId: number | undefined;
+    let errorId: number | undefined;
+
+    if (message) {
+      messageId = window.setTimeout(() => {
+        setMessage("");
+        window.clearTimeout(messageId);
+      }, 1500);
+    }
+
+    if (error) {
+      errorId = window.setTimeout(() => {
+        setError("");
+        window.clearTimeout(errorId);
+      }, 1500);
+    }
+
+    return () => {
+      if (messageId) {
+        window.clearTimeout(messageId);
+      }
+      if (errorId) {
+        window.clearTimeout(errorId);
+      }
+    };
+  }, [message, error]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-2 gap-2">
@@ -82,10 +125,24 @@ export default function LoginPage() {
           >
             {buttonDisabled ? "No Login" : "Login here"}
           </button>
-          <ForgetPassword email={user.email} />
+          <ForgetPassword
+            email={user.email}
+            onSetError={onSetError}
+            onSetMessage={onSetMessage}
+          />
         </div>
       </form>
       <Link href="/signup">Visit signup Page</Link>
+      <div>
+        {message && (
+          <span className="font-bold text-orange-400 text-[14px]">
+            {message}
+          </span>
+        )}
+        {error && (
+          <span className="font-bold text-orange-400 text-[14px]">{error}</span>
+        )}
+      </div>
     </div>
   );
 }

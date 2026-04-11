@@ -2,7 +2,15 @@
 import React from "react";
 import axios, { AxiosError } from "axios";
 
-export default function ForgetPassword({ email }: { email: string }) {
+export default function ForgetPassword({
+  email,
+  onSetError,
+  onSetMessage,
+}: {
+  email: string;
+  onSetError: (value: string) => void;
+  onSetMessage: (value: string) => void;
+}) {
   const handleResetPassword = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
   ) => {
@@ -14,11 +22,19 @@ export default function ForgetPassword({ email }: { email: string }) {
       }
       const response = await axios.post("/api/users/forgetpassword", { email });
       const data = response.data;
-      console.log(data);
+      if (data) {
+        onSetError("");
+        onSetMessage(data?.message);
+        console.log(data);
+      }
     } catch (err) {
       if (err instanceof Error) {
+        onSetMessage("");
+        onSetError(err.message);
         console.log(err.message);
       } else if (err instanceof AxiosError) {
+        onSetMessage("");
+        onSetError(err.response?.data?.error);
         console.error(err.response?.data);
       }
     }

@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
 
 export default function SignUpPage() {
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
   const router = useRouter();
   const [user, setUser] = React.useState({
     email: "",
@@ -37,19 +40,56 @@ export default function SignUpPage() {
     e.preventDefault();
     try {
       setLoading(true);
-
+      setError("");
       const response = await axios.post("/api/users/signup", user);
+      setMessage(response.data?.message);
       console.info("Signup success", response.data);
+
       router.push("/login");
     } catch (err) {
       console.log("Sigup failed", err);
+      setMessage("");
       if (err instanceof Error) {
+        setError(err.message);
         toast.error(err.message);
+      }
+      if (err instanceof AxiosError) {
+        setError(err.response?.data.error);
       }
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    let messageId: number | undefined;
+    let errorId: number | undefined;
+
+    if (message) {
+      console.log("message timeout set");
+      messageId = window.setTimeout(() => {
+        setMessage("");
+        window.clearTimeout(messageId);
+      }, 1500);
+    }
+
+    if (error) {
+      console.log("error timeout set");
+      errorId = window.setTimeout(() => {
+        setError("");
+        window.clearTimeout(errorId);
+      }, 1500);
+    }
+
+    return () => {
+      if (messageId) {
+        window.clearTimeout(messageId);
+      }
+      if (errorId) {
+        window.clearTimeout(errorId);
+      }
+    };
+  }, [message, error]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-2 gap-2">
@@ -99,6 +139,16 @@ export default function SignUpPage() {
         </button>
       </form>
       <Link href="/login">Visit Login Page</Link>
+      <div>
+        {message && (
+          <span className="font-bold text-orange-400 text-[14px]">
+            {message}
+          </span>
+        )}
+        {error && (
+          <span className="font-bold text-orange-400 text-[14px]">{error}</span>
+        )}
+      </div>
     </div>
   );
 }

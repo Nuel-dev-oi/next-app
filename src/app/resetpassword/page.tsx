@@ -8,6 +8,8 @@ export default function ResetPassword() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [token, setToken] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   function handleNewPassword(e: React.ChangeEvent<HTMLInputElement>) {
     setNewPassword(e.target.value);
@@ -20,8 +22,11 @@ export default function ResetPassword() {
     e.preventDefault();
 
     try {
+      setError("");
       if (!newPassword || !confirmPassword) {
-        throw new Error("Please enter New password and confirm the password");
+        throw new Error(
+          "Please enter the New password and confirm the password",
+        );
       }
       if (newPassword !== confirmPassword) {
         throw new Error("Please enter same passwords for both fields");
@@ -37,14 +42,19 @@ export default function ResetPassword() {
       const data = response.data;
       console.log(data);
       if (data) {
+        setMessage(data.message);
         router.push("/resetpassword");
       }
       router.push("/login");
     } catch (err) {
+      setMessage("");
       if (err instanceof Error) {
+        setError(err.message);
         console.log(err.message);
-      } else if (err instanceof AxiosError) {
+      }
+      if (err instanceof AxiosError) {
         console.error(err.response?.data);
+        setError(err.response?.data.error);
       }
     }
   };
@@ -52,7 +62,7 @@ export default function ResetPassword() {
   useEffect(() => {
     const handleSetToken = () => {
       const urlToken = window.location.search.split("=")[1];
-      setToken(decodeURIComponent(urlToken)  || "");
+      setToken(decodeURIComponent(urlToken) || "");
     };
     handleSetToken();
   }, []);
@@ -95,6 +105,16 @@ export default function ResetPassword() {
           Reset password
         </button>
       </form>
+      <div className="text-center">
+        {message && (
+          <span className="font-bold text-orange-400 text-[14px]">
+            {message}
+          </span>
+        )}
+        {error && (
+          <span className="font-bold text-orange-400 text-[14px]">{error}</span>
+        )}
+      </div>
     </div>
   );
 }
