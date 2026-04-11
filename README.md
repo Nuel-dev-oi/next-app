@@ -89,7 +89,7 @@ src/
 
 ```text
     # MongoDB Connection
-    MONGODB_URL=your_mongodb_uri
+    MONGODB_URI=your_mongodb_uri
 
     # JWT Configuration
     TOKEN_SECRET=your_long_random_secret_string

@@ -64,9 +64,9 @@ export default function ResetPassword() {
         onSubmit={(e) => handleResetPassword(e)}
         className="flex flex-col gap-2 justify-center items-center"
       >
-        <div className="w-[30%] h-full">
+        <div className="w-75.5 min-w-max h-full">
           <label className="flex w-full gap-2 justify-center items-center">
-            <span className="flex-1">New Password:</span>
+            <span className="flex-1 whitespace-nowrap">New Password:</span>
             <input
               type="password"
               placeholder="Type new Password"
@@ -76,9 +76,9 @@ export default function ResetPassword() {
             />
           </label>
         </div>
-        <div className="w-[30%] h-full">
+        <div className="w-75.5 min-w-max h-full">
           <label className="flex w-full gap-2 justify-center items-center">
-            <span className="flex-1">Confirm Password: </span>
+            <span className="flex-1 whitespace-nowrap">Confirm Password: </span>
             <input
               type="password"
               placeholder="Confirm Password"
