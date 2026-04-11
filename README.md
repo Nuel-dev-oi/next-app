@@ -1,36 +1,117 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Next.js Authentication System
 
-## Getting Started
+A robust, full-stack authentication boilerplate built with **Next.js (App Router)**, **TypeScript**, and **MongoDB**. This project implements secure user registration, login, email verification, and password reset flows using modern best practices.
 
-First, run the development server:
+## 🚀 Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Framework:** [Next.js 14/15](https://nextjs.org/) (App Router)
+- **Language:** [TypeScript](https://www.typescriptlang.org/)
+- **Database:** [MongoDB](https://www.mongodb.com/) via [Mongoose](https://mongoosejs.com/)
+- **Authentication:** [JSON Web Tokens (JWT)](https://jwt.io/) & [Bcryptjs](https://github.com/dcodeIO/bcrypt.js)
+- **Emailing:** [Nodemailer](https://nodemailer.com/) (Mailtrap for dev)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+
+---
+
+## 🔑 Key Features
+
+### 1. Secure Authentication Flow
+
+- **Password Hashing:** Uses Bcrypt with a `pre-save` hook to automatically secure user passwords.
+- **JWT Management:** Tokens are generated on the server and stored in HTTP-only cookies to prevent XSS attacks.
+
+### 2. Transactional Emails
+
+- **Email Verification:** Generates a 1-hour hashed token and sends a verification link to the user.
+- **Password Reset:** Implements a "Forgot Password" flow with secure token expiry logic.
+
+### 3. Route Protection (Middleware)
+
+- **Gatekeeper Logic:** A centralized `middleware.ts` file manages access.
+  - Logged-in users are redirected away from `/login` and `/signup`.
+  - Unauthenticated users are redirected to `/login` when trying to access private routes like `/profile`.
+
+### 4. Database Singleton Pattern
+
+- Prevents `OverwriteModelError` in Next.js development by checking `mongoose.models.user` before compiling the schema.
+
+---
+
+## 🛤️ Routes & Endpoints
+
+### Frontend (Browser Pages)
+
+| Path             | Access  | Description                                |
+| :--------------- | :------ | :----------------------------------------- |
+| `/`              | Private | Home page/Dashboard.                       |
+| `/login`         | Public  | User sign-in page.                         |
+| `/signup`        | Public  | New user registration.                     |
+| `/profile`       | Private | User profile details (Requires Auth).      |
+| `/verifyemail`   | Public  | Landing page for email verification links. |
+| `/resetpassword` | Public  | Landing page for password reset links.     |
+
+### Backend (API Endpoints)
+
+| Method   | Endpoint                    | Description                                      |
+| :------- | :-------------------------- | :----------------------------------------------- |
+| **POST** | `/api/users/signup`         | Creates a new user and sends verification email. |
+| **POST** | `/api/users/login`          | Authenticates user and sets JWT cookie.          |
+| **POST** | `/api/users/logout`         | Clears the JWT cookie.                           |
+| **POST** | `/api/users/verifyemail`    | Validates token and updates `isVerified` status. |
+| **POST** | `/api/users/forgotpassword` | Generates reset token and sends email.           |
+| **POST** | `/api/users/resetpassword`  | Updates password using a valid reset token.      |
+
+---
+
+## 📁 Project Structure
+
+```text
+src/
+├── app/
+│   ├── api/
+│   │   └── users/          # Auth API routes (signup, login, logout, etc.)
+│   ├── login/              # Login Page
+│   ├── signup/             # Signup Page
+│   ├── profile/            # Profile Page (Private)
+│   ├── verifyemail/        # Email Verification Page
+│   └── resetpassword/      # Password Reset Page
+├── helpers/
+│   ├── mailer.ts           # Nodemailer configuration & logic
+│   └── getDataFromToken.ts # JWT decoding & type assertion
+├── middleware.ts           # Route protection & redirects
+└── models/
+    └── userModel.ts        # Mongoose Schema & Interfaces
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup and Environmental variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create a .env file in your root directory and populate it with the following:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+    # MongoDB Connection
+    MONGODB_URL=your_mongodb_uri
 
-## Learn More
+    # JWT Configuration
+    TOKEN_SECRET=your_long_random_secret_string
 
-To learn more about Next.js, take a look at the following resources:
+    # Nodemailer / Mailtrap Credentials
+    EMAIL_USER=your_mailtrap_user
+    EMAIL_PASSWORD=your_mailtrap_password
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    # Domain
+    DOMAIN=http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. clone repo
 
-## Deploy on Vercel
+```bash
+    git clone [https://github.com/Nuel-dev-oi/next-app.git](https://github.com/Nuel-dev-oi/next-app.git)
+    cd next-app
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. Install dependencies and start development server
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+    npm install
+    npm run dev
+```
