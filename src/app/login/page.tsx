@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
+import ForgetPassword from "@/src/components/forgetpassword/page";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -74,12 +75,15 @@ export default function LoginPage() {
             placeholder="password"
           />
         </div>
-        <button
-          onClick={(e) => onLogin(e)}
-          className="cursor-pointer m-auto p-1 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-gray-600"
-        >
-          {buttonDisabled ? "No Login" : "Login here"}
-        </button>
+        <div className="flex gap-2 justify-around items-center p-2">
+          <button
+            onClick={(e) => onLogin(e)}
+            className="cursor-pointer m-auto p-1 border border-gray-300 rounded-lg focus:outline-none focus:border-gray-600"
+          >
+            {buttonDisabled ? "No Login" : "Login here"}
+          </button>
+          <ForgetPassword email={user.email} />
+        </div>
       </form>
       <Link href="/signup">Visit signup Page</Link>
     </div>

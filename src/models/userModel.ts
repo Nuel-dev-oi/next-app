@@ -28,6 +28,6 @@ const UserSchema = new mongoose.Schema({
   verifyToken: String,
   verifyTokenExpiry: Date,
 });
-const User = mongoose.models.users || mongoose.model("user", UserSchema);
+const User = mongoose.models.user || mongoose.model("user", UserSchema);
 
 export default User;

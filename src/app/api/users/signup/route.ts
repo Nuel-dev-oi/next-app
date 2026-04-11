@@ -30,11 +30,10 @@ export async function POST(request: NextRequest) {
     console.log(newUser);
 
     await sendEmail({
-      email, 
-      emailType: "VERIFY", 
-      userId: newUser._id
+      email,
+      emailType: "VERIFY",
+      userId: newUser._id,
     });
-
 
     return NextResponse.json(
       {

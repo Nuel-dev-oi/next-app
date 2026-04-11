@@ -5,21 +5,17 @@ import { connect } from "@/src/dbConfig/dbConfig";
 
 connect();
 
-
 export async function GET(request: NextRequest) {
-
-    try {
-        const userID = getDataFromToken(request);
-        const user = await User.findOne({_id: userID}).select("-password");
-        return NextResponse.json({
-            message: "user found",
-            data: user,
-        });
-    }catch(error) {
-        if (error instanceof Error) {
-            return NextResponse.json({ error: error.message },
-                {status: 400}
-            )
-        }
-    } 
+  try {
+    const userID = getDataFromToken(request);
+    const user = await User.findOne({ _id: userID }).select("-password");
+    return NextResponse.json({
+      message: "user found",
+      data: user,
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+  }
 }
