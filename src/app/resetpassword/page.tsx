@@ -60,6 +60,36 @@ export default function ResetPassword() {
   };
 
   useEffect(() => {
+      let messageId: number | undefined;
+      let errorId: number | undefined;
+  
+      if (message) {
+        console.log("message timeout set");
+        messageId = window.setTimeout(() => {
+          setMessage("");
+          window.clearTimeout(messageId);
+        }, 1500);
+      }
+  
+      if (error) {
+        console.log("error timeout set");
+        errorId = window.setTimeout(() => {
+          setError("");
+          window.clearTimeout(errorId);
+        }, 1500);
+      }
+  
+      return () => {
+        if (messageId) {
+          window.clearTimeout(messageId);
+        }
+        if (errorId) {
+          window.clearTimeout(errorId);
+        }
+      };
+    }, [message, error]);
+
+  useEffect(() => {
     const handleSetToken = () => {
       const urlToken = window.location.search.split("=")[1];
       setToken(decodeURIComponent(urlToken) || "");
